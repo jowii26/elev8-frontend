@@ -1,15 +1,22 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo } from "react";
 
-// Generate 16 random shoes
+// Generate 16 random shoes with correct image paths
 const generateShoes = () => {
-  const names = ["Flight Max", "Bounce Edge", "Swift Pro", "SkyJet", "Volt Boost", "Ignite Rise"];
+  const names = [
+    "Flight Max",
+    "Bounce Edge",
+    "Swift Pro",
+    "SkyJet",
+    "Volt Boost",
+    "Ignite Rise",
+  ];
   const tags = ["New", "Best Seller", "Limited", "Hot"];
   return Array.from({ length: 16 }, (_, i) => ({
     id: `shoe-${i + 1}`,
     name: names[Math.floor(Math.random() * names.length)],
     price: (Math.random() * 100 + 100).toFixed(2),
     sizes: [7, 8, 9, 10, 11],
-    image: `/images/shoe${i + 1}.jpg`, // corresponds to public/images/shoe1.jpg, etc.
+    image: `${process.env.PUBLIC_URL}/images/shoe${i + 1}.jpg`,
     tag: tags[Math.floor(Math.random() * tags.length)],
   }));
 };
@@ -30,7 +37,13 @@ function useCart() {
   }, [items]);
 
   const totalQty = useMemo(() => items.reduce((sum, i) => sum + i.qty, 0), [items]);
-  const subtotal = useMemo(() => items.reduce((sum, i) => sum + i.qty * parseFloat(i.price), 0).toFixed(2), [items]);
+  const subtotal = useMemo(
+    () =>
+      items
+        .reduce((sum, i) => sum + i.qty * parseFloat(i.price), 0)
+        .toFixed(2),
+    [items]
+  );
 
   const add = (product, { size }) => {
     const key = `${product.id}-${size}`;
@@ -65,8 +78,14 @@ function ProductCard({ product, onAdd }) {
   const [size, setSize] = useState(product.sizes[0]);
   return (
     <div className="bg-white text-gray rounded-lg shadow-lg hover:shadow-2xl transition p-4 flex flex-col">
-      <img src={product.image} alt={product.name} className="h-48 w-full object-cover rounded" />
-      <span className="mt-2 text-xs bg-gray-200 inline-block px-2 py-1 rounded-full">{product.tag}</span>
+      <img
+        src={product.image}
+        alt={product.name}
+        className="h-48 w-full object-cover rounded"
+      />
+      <span className="mt-2 text-xs bg-gray-200 inline-block px-2 py-1 rounded-full">
+        {product.tag}
+      </span>
       <h3 className="text-lg font-semibold mt-2">{product.name}</h3>
       <p className="text-gray-700">{fmt(product.price)}</p>
       <div className="flex gap-1 mt-2">
@@ -74,7 +93,9 @@ function ProductCard({ product, onAdd }) {
           <button
             key={sz}
             onClick={() => setSize(sz)}
-            className={`text-xs px-2 py-1 border rounded ${sz === size ? "bg-black text-white" : ""}`}
+            className={`text-xs px-2 py-1 border rounded ${
+              sz === size ? "bg-black text-white" : ""
+            }`}
           >
             {sz}
           </button>
@@ -103,20 +124,12 @@ function CheckoutSummary({ subtotal, onCheckout }) {
     </div>
   );
 }
+
 export default function App() {
-  const [catalog, setCatalog] = useState(generateShoes());
+  const [catalog] = useState(generateShoes());
   const cart = useCart();
 
-  useEffect(() => {
-    fetch('http://localhost:5000/api/products')
-      .then((res) => res.json())
-      .then((data) => setCatalog(data))
-      .catch((err) => console.error('Failed to fetch products:', err));
-  }, []);
-
-
-
-    const handleCheckout = () => {
+  const handleCheckout = () => {
     alert("This is a demo. No real payment is processed.");
     cart.clear();
   };
@@ -128,7 +141,11 @@ export default function App() {
         <h2 className="text-3xl font-bold mb-6 text-center">Our Collection</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
           {catalog.map((product) => (
-            <ProductCard key={product._id || product.id} product={product} onAdd={cart.add} />
+            <ProductCard
+              key={product.id}
+              product={product}
+              onAdd={cart.add}
+            />
           ))}
         </div>
         <CheckoutSummary subtotal={cart.subtotal} onCheckout={handleCheckout} />
